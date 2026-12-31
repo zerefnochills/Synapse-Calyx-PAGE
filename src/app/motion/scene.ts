@@ -24,39 +24,40 @@ export async function mount(
   const selection = find('selection'),
     gallery = find('gallery'),
     view = find('view')
-  const rotation = find('motionToggle'),
+  const rotation = network.querySelector<HTMLElement>('.' + s.motionToggle)!,
+    visorToggle = lead.querySelector<HTMLButtonElement>(':scope > button')!,
     shadow = find('shadow'),
     mark = end.querySelector('img')!
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(33, 1, 0.01, 120)
-  const metal=await createMetal(renderer)
-  const figure=createFigure(metal.material.envMap!)
-  const {actor}=figure
-  const walkToggle=selection.querySelector<HTMLButtonElement>('button')!
-  const worldH=2*Math.tan(camera.fov*Math.PI/360)
-  const runwayZ=2.14/(.8*worldH)
-  const freeze=.18
+  const metal = await createMetal(renderer)
+  const figure = createFigure(metal.material.envMap!)
+  const { actor } = figure
+  const walkToggle = selection.querySelector<HTMLButtonElement>('button')!
+  const worldH = 2 * Math.tan((camera.fov * Math.PI) / 360)
+  const runwayZ = 2.14 / (0.8 * worldH)
+  const freeze = 0.18
   // Sample the exact visible pose once, independent of device resolution.
   figure.pose(freeze)
   scene.add(actor)
-  camera.aspect=.5
-  camera.position.set(0,1.08,runwayZ)
+  camera.aspect = 0.5
+  camera.position.set(0, 1.08, runwayZ)
   camera.updateProjectionMatrix()
-  const target=new T.WebGLRenderTarget(320,640)
-  const pixels=new Uint8Array(320*640*4)
-  const flat=new T.MeshBasicMaterial({side:T.DoubleSide})
-  scene.overrideMaterial=flat
+  const target = new T.WebGLRenderTarget(320, 640)
+  const pixels = new Uint8Array(320 * 640 * 4)
+  const flat = new T.MeshBasicMaterial({ side: T.DoubleSide })
+  scene.overrideMaterial = flat
   renderer.setRenderTarget(target)
-  renderer.render(scene,camera)
-  renderer.readRenderTargetPixels(target,0,0,320,640,pixels)
+  renderer.render(scene, camera)
+  renderer.readRenderTargetPixels(target, 0, 0, 320, 640, pixels)
   renderer.setRenderTarget(null)
-  scene.overrideMaterial=null
+  scene.overrideMaterial = null
   target.dispose()
   flat.dispose()
-  const silhouette:number[]=[]
-  for(let i=0;i<pixels.length;i+=4)if(pixels[i+3])silhouette.push(i/4)
-  const field=await createPoints(innerWidth<=700,silhouette)
+  const silhouette: number[] = []
+  for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3]) silhouette.push(i / 4)
+  const field = await createPoints(innerWidth <= 700, silhouette)
   const { points, uniforms: u } = field
   scene.add(points)
   const buttons = Array.from(network.querySelectorAll<HTMLButtonElement>('button[aria-pressed]'))
@@ -86,27 +87,39 @@ export async function mount(
     height = 0,
     small = false
   let active = true
-  let walk=0, walking=false, portrait=false, poseFrame=0, lastPose=0, turn=0, poseAngle=0, blend=0
-  function animatePose(now:number){
-    poseFrame=0
-    if(!active || document.hidden || !(walking||portrait))return
-    const delta=lastPose?Math.min(75,now-lastPose):0
-    lastPose=now
-    if(portrait){
-      turn+=delta*.00145
-      figure.face.rotation.set(.015+.05*Math.sin(turn*.62),poseAngle+.48*Math.sin(turn),.057*Math.cos(turn))
-    }else if(walkToggle.dataset.paused==='false'){
-      walk=(walk+delta/1510)%1
-      const distance=((walk-freeze+1.5)%1)-.5
-      figure.pose(freeze+distance*(1-blend))
-    }else return
-    if(!frame)renderer.render(scene,camera)
-    poseFrame=requestAnimationFrame(animatePose)
+  let walk = 0,
+    walking = false,
+    portrait = false,
+    poseFrame = 0,
+    lastPose = 0,
+    turn = 0,
+    poseAngle = 0,
+    blend = 0
+  function animatePose(now: number) {
+    poseFrame = 0
+    if (!active || document.hidden || !(walking || portrait)) return
+    const delta = lastPose ? Math.min(75, now - lastPose) : 0
+    lastPose = now
+    if (portrait) {
+      if (visorToggle.dataset.paused === 'true') return
+      turn += delta * 0.00115
+      figure.face.rotation.set(
+        0.015 + 0.05 * Math.sin(turn * 0.62),
+        poseAngle + 0.48 * Math.sin(turn),
+        0.144 * Math.cos(turn),
+      )
+    } else if (walkToggle.dataset.paused === 'false') {
+      walk = (walk + delta / 1510) % 1
+      figure.pose(walk, blend, freeze)
+    } else return
+    if (!frame) renderer.render(scene, camera)
+    poseFrame = requestAnimationFrame(animatePose)
   }
-  function syncPose(){
+  function syncPose() {
     cancelAnimationFrame(poseFrame)
-    lastPose=0
-    if(active && !document.hidden && (walking||portrait)) poseFrame=requestAnimationFrame(animatePose)
+    lastPose = 0
+    if (active && !document.hidden && (walking || portrait))
+      poseFrame = requestAnimationFrame(animatePose)
   }
   const controller = new AbortController()
   const { signal } = controller
@@ -136,13 +149,53 @@ export async function mount(
     return () => {
       field.dispose()
       figure.dispose()
-    metal.dispose()
+      metal.dispose()
       renderer.dispose()
     }
   // Native hash navigation can resolve against the shorter static layout.
   // Preserve the destination when the sticky tracks acquire their full height.
   const contact = document.getElementById('contact')
-  const atContact = location.hash === '#contact' && contact && contact.getBoundingClientRect().top < innerHeight * .5
+  const atContact =
+    location.hash === '#contact' && contact && contact.getBoundingClientRect().top < innerHeight * 0.5
+  // A shorter static page can clamp native restoration before the renderer loads.
+  // Keep just the scroll offset for the current tab, never the contact fields.
+  const key = 'synapse:scroll'
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming
+  let restore: number | undefined
+  try {
+    const raw = sessionStorage.getItem(key)
+    sessionStorage.removeItem(key)
+    if (raw && (navigation?.type === 'reload' || navigation?.type === 'back_forward')) {
+      const previous = JSON.parse(raw)
+      if (
+        previous.hash === location.hash &&
+        previous.width === innerWidth &&
+        previous.height === innerHeight
+      )
+        restore = previous.y
+    }
+    window.addEventListener(
+      'pagehide',
+      () => {
+        try {
+          sessionStorage.setItem(
+            key,
+            JSON.stringify({
+              y: scrollY,
+              width: innerWidth,
+              height: innerHeight,
+              hash: location.hash,
+            }),
+          )
+        } catch {
+          /* Storage can be disabled in private browsing. */
+        }
+      },
+      { signal },
+    )
+  } catch {
+    /* Keep native restoration when tab storage is unavailable. */
+  }
   root.dataset.live = ''
   network.removeAttribute('data-dark')
   end.removeAttribute('data-dark')
@@ -150,6 +203,7 @@ export async function mount(
     hero,
     network,
     rotation,
+    visorToggle,
     shadow,
     gallery,
     view,
@@ -177,7 +231,7 @@ export async function mount(
     small = width <= 700
     camera.aspect = width / height
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
+    renderer.setPixelRatio(Math.min(devicePixelRatio, reduced ? 1 : 1.5))
     renderer.setSize(width, height, false)
     u.resolution.value.set(width, height)
     u.sizes.value.set(height, mark.offsetHeight)
@@ -198,7 +252,7 @@ export async function mount(
   function request() {
     if (!frame && active) frame = requestAnimationFrame(draw)
   }
-  // Only the sphere uses a clock. The dissolve is entirely scroll-driven.
+  // Only scene-local idle motion uses a clock. The dissolve follows the scroll position.
   function spin(now: number) {
     spinFrame = 0
     if (!active || document.hidden || !u.network.value || rotation.dataset.paused === 'true') return
@@ -221,10 +275,11 @@ export async function mount(
   pauseObserver.observe(rotation, { attributes: true, attributeFilter: ['data-paused'] })
   signal.addEventListener('abort', () => pauseObserver.disconnect())
   document.addEventListener('visibilitychange', syncSpin, { signal })
-  document.addEventListener('visibilitychange',syncPose,{signal})
-  const walkObserver=new MutationObserver(syncPose)
-  walkObserver.observe(walkToggle,{attributes:true,attributeFilter:['data-paused']})
-  signal.addEventListener('abort',()=>walkObserver.disconnect())
+  document.addEventListener('visibilitychange', syncPose, { signal })
+  const walkObserver = new MutationObserver(syncPose)
+  walkObserver.observe(visorToggle, { attributes: true, attributeFilter: ['data-paused'] })
+  walkObserver.observe(walkToggle, { attributes: true, attributeFilter: ['data-paused'] })
+  signal.addEventListener('abort', () => walkObserver.disconnect())
   function draw() {
     frame = 0
     const rect = track.getBoundingClientRect()
@@ -246,7 +301,7 @@ export async function mount(
     const approach = smooth(y, 0, 0.5)
     const intro = 1 - smooth(y, 0.015, 0.195)
     const exit = smooth(entry, 0.08, 0.59)
-    const sphere = smooth(y, .79, 1.01) * (1 - smooth(entry, 0, 0.49))
+    const sphere = smooth(y, 0.79, 1.01) * (1 - smooth(entry, 0, 0.49))
     visible(hero, intro)
     hero.style.transform = 'translateY(' + -8 * (1 - intro) + 'svh)'
     visible(network, sphere)
@@ -276,7 +331,11 @@ export async function mount(
     const spinning = u.network.value > 0
     u.network.value = sphere
     if (spinning !== sphere > 0) syncSpin()
-    if (rect.bottom <= 0) return
+    if (rect.bottom <= 0) {
+      walking = portrait = false
+      syncPose()
+      return
+    }
     const now = performance.now(),
       dt = now - lastTime
     lastTime = now
@@ -301,48 +360,65 @@ export async function mount(
     const heroShot = entry === 0
     const blur = (small ? 5 : Math.min(12, width * 0.0065)) * (1 - smooth(y, 0, 0.33))
     canvas.style.filter = blur > 0.1 ? 'blur(' + blur + 'px)' : 'none'
-    const wasAnimated=walking||portrait
-    walking=!heroShot && entry>.07 && p<.15
-    portrait=heroShot && y>.34 && y<.84
-    const runway=!heroShot && entry>.07 && p<.392
-    actor.visible=portrait||runway
-    if(wasAnimated!==(walking||portrait))syncPose()
-    group.visible = heroShot && y < .42
-    const portraitAlpha=smooth(y,.34,.46)*(1-smooth(y,.735,.84))
-    if(portrait){
-      figure.body.position.set(0,1.04,0)
-      figure.torso.rotation.set(0,0,0)
-      figure.head.rotation.set(0,0,0)
-      poseAngle=mix(-.53,.47,smooth(y,.39,.74))
-      figure.face.rotation.set(.015+.05*Math.sin(turn*.62),poseAngle+.48*Math.sin(turn),.057*Math.cos(turn))
+    const wasWalking = walking,
+      wasPortrait = portrait
+    walking = !heroShot && entry > 0.07 && p < 0.15
+    portrait = heroShot && y > 0.34 && y < 0.84
+    const runway = !heroShot && entry > 0.07 && p < 0.392
+    actor.visible = portrait || runway
+    if (wasWalking !== walking || wasPortrait !== portrait) syncPose()
+    group.visible = heroShot && y < 0.42
+    const portraitAlpha = smooth(y, 0.34, 0.43) * (1 - smooth(y, 0.72, 0.84))
+    visible(visorToggle, portraitAlpha)
+    if (portrait) {
+      figure.body.position.set(0, 1.04, 0)
+      figure.torso.rotation.set(0, 0, 0)
+      figure.head.rotation.set(0, 0, 0)
+      poseAngle = mix(-0.53, 0.47, smooth(y, 0.39, 0.74))
+      figure.face.rotation.set(
+        0.015 + 0.05 * Math.sin(turn * 0.62),
+        poseAngle + 0.48 * Math.sin(turn),
+        0.144 * Math.cos(turn),
+      )
       camera.clearViewOffset()
-      camera.position.set(0,1.983,.146+mix(.395,.57,smooth(y,.39,.72))*(small?1.7:1))
-      figure.cut.value=-2
-      figure.logo.visible=true
+      camera.position.set(
+        0,
+        1.992,
+        0.146 +
+          mix(0.23, 0.36, smooth(y, 0.39, 0.72)) * Math.min(2.1, Math.max(1, 1.15 / camera.aspect)),
+      )
+      figure.cut.value = -2
+      figure.logo.visible = true
     }
-    if(runway){
-      blend=smooth(p,.09,.15)
-      figure.pose(freeze+(1-blend)*(((walk-freeze+1.5)%1)-.5))
-      figure.face.rotation.set(0,0,0)
-      figure.cut.value=mix(-.18,2.36,clamp((p-.155)/.22))
-      figure.logo.visible=p<.333
-      camera.position.set(0,1.08,runwayZ)
-      camera.setViewOffset(width,height,0,-Math.max(0,rect.top),width,height)
+    if (runway) {
+      blend = smooth(p, 0.09, 0.15)
+      figure.pose(walk, blend, freeze)
+      figure.face.rotation.set(0, 0, 0)
+      figure.cut.value = mix(-0.18, 2.36, clamp((p - 0.155) / 0.22))
+      figure.logo.visible = p < 0.333
+      camera.position.set(0, 1.08, runwayZ)
+      camera.setViewOffset(width, height, 0, -Math.max(0, rect.top), width, height)
     }
-    canvas.style.opacity=String(portrait?portraitAlpha:1)
-    if(portrait)canvas.style.filter='grayscale(.62) blur('+(1-portraitAlpha)*15+'px)'
-    if(portrait && y<.42)group.visible=false
+    canvas.style.opacity = String(portrait ? portraitAlpha : 1)
+    if (portrait)
+      canvas.style.filter =
+        'grayscale(.8) brightness(.86) blur(' + (0.55 + (1 - portraitAlpha) * 15) + 'px)'
+    if (portrait && y < 0.42) group.visible = false
+    if (runway && entry < 0.74) {
+      canvas.style.filter = 'blur(' + (1 - smooth(entry, 0.2, 0.74)) * 10 + 'px)'
+      canvas.style.opacity = String(smooth(entry, 0.19, 0.69))
+    }
     if (group.visible) {
       // Width and offset are specified on the front plane, in CSS pixels.
-      camera.position.y=0
-      const front=mix((2*height)/(worldH*heroHeight),.018,approach)
-      const x=mix(small?.61:.8,.5,smooth(y,0,.35))
-      const cy=mix(heroCenter,.5,smooth(y,0,.35))
-      camera.position.z=front+.059
+      camera.position.y = 0
+      const front = mix((2 * height) / (worldH * heroHeight), 0.018, approach)
+      const x = mix(small ? 0.61 : 0.8, 0.5, smooth(y, 0, 0.35))
+      const cy = mix(heroCenter, 0.5, smooth(y, 0, 0.35))
+      camera.position.z = front + 0.059
       camera.setViewOffset(width, height, (0.5 - x) * width, (0.5 - cy) * height, width, height)
-      group.rotation.set(0,-.22*(1-approach),-.12*(1-approach))
-      group.position.set(-.063*approach,.013*approach,0)
-      material.opacity=1-smooth(y,.29,.35)
+      group.rotation.set(0, -0.22 * (1 - approach), -0.12 * (1 - approach))
+      group.position.set(-0.063 * approach, 0.013 * approach, 0)
+      material.opacity = 1 - smooth(y, 0.29, 0.35)
     }
     renderer.render(scene, camera)
   }
@@ -369,7 +445,10 @@ export async function mount(
   window.addEventListener('pageshow', resize, { signal })
   document.fonts.ready.then(resize)
   resize()
-  if (atContact) contact.scrollIntoView()
+  if (restore !== undefined) window.scrollTo(0, restore)
+  else if (atContact) contact.scrollIntoView()
+  else if (navigation?.type === 'navigate' && location.hash === '#services')
+    find('anchor').scrollIntoView()
   cancelAnimationFrame(frame)
   draw()
   window.dispatchEvent(new Event('scenechange'))

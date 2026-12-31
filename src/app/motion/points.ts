@@ -1,8 +1,9 @@
 import * as T from 'three'
 
-// Orthographic projection of the visible front, shared by both meshes.
+// Each particle has a stable origin on the runway silhouette and a destination on the S.
 // Rejection sampling preserves relative area, including the two fine tips.
 export async function createPoints(mobile: boolean, silhouette: number[]) {
+  if (!silhouette.length) throw new Error('Missing silhouette')
   const image = new Image()
   image.src = '/brand/Synapse-Electric.svg'
   await image.decode()
@@ -29,8 +30,11 @@ export async function createPoints(mobile: boolean, silhouette: number[]) {
     } while (pixels[k * 4 + 3] < 128)
     const x = (k % w) + rand() - w / 2,
       y = h / 2 - Math.floor(k / w) - rand()
-    const pixel = silhouette[Math.floor(rand()*silhouette.length)]
-    source.set([((pixel%320)+rand()-160)/640, (Math.floor(pixel/320)+rand()-320)/640,rand()],3*i)
+    const pixel = silhouette[Math.floor(rand() * silhouette.length)]
+    source.set(
+      [((pixel % 320) + rand() - 160) / 640, (Math.floor(pixel / 320) + rand() - 320) / 640, rand()],
+      3 * i,
+    )
     target.set([x / h, y / h], 2 * i)
     scatter.set([rand() * 1.3 - 0.65, rand() * 1.16 - 0.58, rand()], i * 3)
     delay[i] = rand()
