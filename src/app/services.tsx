@@ -27,6 +27,13 @@ export function Services({ services }: { services: { name: string; text: string 
           </button>
         ))}
       </div>
+      <div className={s.nodes} aria-hidden="true">
+        {services.map((item, i) => (
+          <span key={item.name} data-active={i === index}>
+            {item.name}
+          </span>
+        ))}
+      </div>
       <MotionToggle label="sphere rotation" />
       <a className="cta" href="/studio">
         Studio <Arrow direction={-45} />

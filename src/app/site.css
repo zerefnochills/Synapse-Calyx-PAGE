@@ -656,13 +656,13 @@ footer a:hover {
   }
   .inquiry {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 22px;
     margin-block: 0;
   }
   .invitation h2 {
     max-width: none;
     font-size: 12.9vw;
-    margin-bottom: 24px;
+    margin-bottom: 14px;
   }
   .direct .meta {
     display: none;
@@ -675,7 +675,7 @@ footer a:hover {
     font-size: clamp(18px, 5.5vw, 26px);
   }
   .brief {
-    --space: 18px;
+    --space: 15px;
   }
   .specifics input {
     font-size: 16px;
@@ -716,9 +716,25 @@ footer a:hover {
   }
 }
 
-.brief small{font-weight:400;color:#bcbcb7;font-size:.72em;letter-spacing:-.02em}
-.brief button:disabled{cursor:default}
-.compose:disabled{background:#34514c;color:var(--stone)}
-.brief p[data-state="error"]{color:#ffcda4}
-.brief p[data-state="sent"]{color:var(--electric)}
-.brief input[type="hidden"]{display:none}
+.brief small {
+  font-weight: 400;
+  color: #bcbcb7;
+  font-size: 0.72em;
+  letter-spacing: -0.02em;
+}
+.brief button:disabled {
+  cursor: default;
+}
+.compose:disabled {
+  background: #34514c;
+  color: var(--stone);
+}
+.brief p[data-state='error'] {
+  color: #ffcda4;
+}
+.brief p[data-state='sent'] {
+  color: var(--electric);
+}
+.brief input[type='hidden'] {
+  display: none;
+}

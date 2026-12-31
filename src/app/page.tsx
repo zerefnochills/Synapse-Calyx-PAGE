@@ -44,13 +44,14 @@ export default function Home() {
               </aside>
             </section>
             <Services services={site.services} />
+            <MotionToggle label="visor motion" />
           </div>
           <span tabIndex={-1} id="services" className={s.anchor} />
         </div>
         <section className={s.track}>
           <div className={s.stage}>
             <div className={s.selection}>
-              <MotionToggle label="work strip" />
+              <MotionToggle label="work strip and walk" />
               <div className={s.band}>
                 <span aria-hidden="true">Selected work</span>
                 <h2>Selected work</h2>

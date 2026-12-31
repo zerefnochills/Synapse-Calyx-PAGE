@@ -93,15 +93,15 @@ export function Brief({ title, studio, email, services }: ContactProps) {
   const [budget, setBudget] = useState('')
   const [status, setStatus] = useState('')
   const [fallback, setFallback] = useState('')
-  const [reply,setReply]=useState('')
-  const [state,setState]=useState<'idle'|'sending'|'sent'|'error'>('idle')
-  const pending=state==='sending'
-  const locked=pending||state==='sent'
-  const inFlight=useRef(false)
+  const [reply, setReply] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const pending = state === 'sending'
+  const locked = pending || state === 'sent'
+  const inFlight = useRef(false)
   const brief = [
     'Hi ' + studio + ',',
     '',
-    reply.trim() ? 'Reply to: '+reply.trim() : '',
+    reply.trim() ? 'Reply to: ' + reply.trim() : '',
     idea.trim() || 'I’d like to discuss a project with you.',
     '',
     chosen.length ? 'Services: ' + chosen.join(', ') : '',
@@ -110,32 +110,48 @@ export function Brief({ title, studio, email, services }: ContactProps) {
   ]
     .join('\r\n')
     .trim()
-  async function submit(event: React.FormEvent<HTMLFormElement>){
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if(locked||inFlight.current)return
-    const website=new FormData(event.currentTarget).get('website')
-    if(!idea.trim()){setStatus('Please add a few words about your project.'); return}
-    inFlight.current=true
+    if (locked || inFlight.current) return
+    const website = new FormData(event.currentTarget).get('website')
+    if (!idea.trim()) {
+      setStatus('Please add a few words about your project.')
+      return
+    }
+    inFlight.current = true
     reset()
     setState('sending')
-    try{
-      const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({email:reply.trim(),idea:idea.trim(),budget,timeline,services:chosen,website,id:crypto.randomUUID()})})
-      const data=await response.json()
-      if(!response.ok||data.ok!==true){
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: reply.trim(),
+          idea: idea.trim(),
+          budget,
+          timeline,
+          services: chosen,
+          website,
+          id: crypto.randomUUID(),
+        }),
+      })
+      const data = await response.json()
+      if (!response.ok || data.ok !== true) {
         setState('error')
-        setStatus(data.error||'Could not send. Please try again.')
+        setStatus(data.error || 'Could not send. Please try again.')
         return
       }
       setState('sent')
-      setStatus('Thank you. Your inquiry was sent to '+studio+'.')
-    }catch{
+      setStatus('Thank you. Your inquiry was sent to ' + studio + '.')
+    } catch {
       setState('error')
       setStatus('We couldn’t confirm delivery. Your brief is still here.')
-    }finally{inFlight.current=false}
+    } finally {
+      inFlight.current = false
+    }
   }
   function reset() {
-    if(state==='error')setState('idle')
+    if (state === 'error') setState('idle')
     setStatus('')
     setFallback('')
   }
@@ -218,13 +234,28 @@ export function Brief({ title, studio, email, services }: ContactProps) {
             })}
           </div>
         </fieldset>
-        <label>Your email<input type="email" name="email" maxLength={254} autoComplete="email" value={reply} onChange={event=>setReply(event.target.value)} readOnly={locked} required placeholder="you@company.com"/></label>
+        <label>
+          Your email
+          <input
+            type="email"
+            name="email"
+            maxLength={254}
+            autoComplete="email"
+            value={reply}
+            onChange={(event) => setReply(event.target.value)}
+            readOnly={locked}
+            required
+            placeholder="you@company.com"
+          />
+        </label>
         <label>
           Tell us about your project
           <textarea
             id="idea"
             rows={2}
-            maxLength={2000} required readOnly={locked}
+            maxLength={2000}
+            required
+            readOnly={locked}
             value={idea}
             onChange={(event) => setIdea(event.target.value)}
             placeholder="What are you making and who is it for?"
@@ -234,7 +265,8 @@ export function Brief({ title, studio, email, services }: ContactProps) {
           <label>
             Timeline <small>(optional)</small>
             <input
-              maxLength={80} readOnly={locked}
+              maxLength={80}
+              readOnly={locked}
               value={timeline}
               onChange={(event) => setTimeline(event.target.value)}
               placeholder="Launch date"
@@ -243,7 +275,8 @@ export function Brief({ title, studio, email, services }: ContactProps) {
           <label>
             Budget <small>(optional)</small>
             <input
-              maxLength={80} readOnly={locked}
+              maxLength={80}
+              readOnly={locked}
               value={budget}
               onChange={(event) => setBudget(event.target.value)}
               placeholder="Approx. range"
@@ -253,10 +286,16 @@ export function Brief({ title, studio, email, services }: ContactProps) {
         <div className="actions">
           {email && (
             <button className="compose" type="submit" disabled={locked}>
-              {pending?'Sending…':state==='sent'?'Inquiry sent':'Send inquiry'} <Arrow direction={-45}/>
+              {pending ? 'Sending…' : state === 'sent' ? 'Inquiry sent' : 'Send inquiry'}{' '}
+              <Arrow direction={-45} />
             </button>
           )}
-          <button type="button" disabled={pending} className="copyBrief" onClick={() => copy(brief, 'Brief')}>
+          <button
+            type="button"
+            disabled={pending}
+            className="copyBrief"
+            onClick={() => copy(brief, 'Brief')}
+          >
             Copy brief
           </button>
         </div>
