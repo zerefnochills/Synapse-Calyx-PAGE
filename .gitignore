@@ -1,0 +1,12 @@
+private/
+.env*
+!.env.example
+node_modules/
+.next/
+out/
+dist/
+test-results/
+
+*.tsbuildinfo
+next-env.d.ts
+tmp/
