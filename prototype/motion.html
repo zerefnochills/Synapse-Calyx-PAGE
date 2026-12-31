@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synapse / Motion study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:420vh;background:#191a17;color:#e6e4dc;font:14px Arial,sans-serif}main{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:4vw}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}header,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:12px}header{font-size:24px;letter-spacing:-1.2px;font-weight:bold}small,button,output{font:11px monospace;letter-spacing:.08em;text-transform:uppercase}small,output,button[aria-current=true]{color:#00d6bc}button{color:inherit;background:none;border:none;padding:13px 0;cursor:pointer}h1{font-weight:500;font-size:clamp(42px,5.4vw,112px);line-height:.97;letter-spacing:-.064em;margin:20px 0}input{width:100%;accent-color:#00d6bc;margin:0 0 12px}section{max-width:42vw}nav{gap:2vw}@media(max-width:680px){section{position:absolute;top:11%;max-width:95vw}h1{font-size:min(10vw,6vh);margin:8px 0}footer small{display:none}nav{width:100%}main{padding:6vw}header{font-size:20px}small,button{font-size:10px}}
+</style>
+<main><canvas aria-hidden="true"></canvas><header>Synapse <small>Motion study / 01</small></header><section><small id="label"></small><h1></h1></section><div><input type="range" min="0" max="1000" value="0" aria-label="Scene progress"><footer><nav><button>01 Network</button><button>02 Scatter</button><button>03 Mark</button></nav><small>Scroll or drag</small><output></output></footer></div></main>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),range=$('input'),buttons=[...document.querySelectorAll('button')],motion=matchMedia('(prefers-reduced-motion: reduce)')
+let seed=11,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+const mask=document.createElement('canvas');mask.width=501;mask.height=587
+const g=mask.getContext('2d');g.translate(4,4);g.fill(new Path2D("M107.00 578.32C78.79 575.45 54.43 566.49 36.19 552.27 C3.91 527.12 -7.79 484.99 6.04 443.72 C19.74 402.82 59.60 370.37 109.00 359.90 C117.61 358.08 122.74 357.67 137.50 357.66 C157.46 357.65 163.70 358.51 191.21 365.03 C218.62 371.53 231.26 373.32 250.00 373.36 C259.07 373.38 270.10 372.83 274.50 372.12 C307.87 366.80 335.37 353.78 353.79 334.60 C370.79 316.89 376.13 298.28 368.35 283.86 C362.30 272.65 352.57 268.44 333.00 268.60 C313.97 268.75 300.79 272.47 273.22 285.47 C257.81 292.74 254.60 293.22 253.40 288.48 C252.53 284.98 254.77 282.00 263.48 275.08 C285.30 257.74 315.11 243.68 342.50 237.81 C357.06 234.69 378.11 234.74 390.50 237.92 C426.47 247.16 448.61 274.15 453.02 314.15 C456.41 344.92 444.80 383.92 422.08 418.10 C411.89 433.43 403.20 443.84 387.52 459.53 C336.87 510.21 260.31 552.96 189.00 570.40 C160.43 577.38 128.28 580.49 107.00 578.32 Z M209.50 331.52C177.87 326.44 160.93 308.46 157.04 275.82 C153.87 249.24 164.32 211.66 184.60 176.76 C201.22 148.14 222.57 122.32 259.64 86.00 C315.91 30.87 348.56 9.16 386.14 1.90 C389.64 1.22 398.35 0.69 405.50 0.72 C416.16 0.76 420.27 1.23 428.35 3.35 C449.55 8.91 467.57 22.31 479.41 41.31 C493.20 63.44 496.84 94.29 488.85 121.50 C479.79 152.38 454.20 181.05 424.20 193.93 C405.28 202.05 392.51 203.98 357.50 204.00 C306.50 204.04 284.64 207.89 255.46 221.98 C230.43 234.07 209.94 253.36 202.34 272.00 C195.60 288.51 200.43 302.88 214.89 309.37 C232.47 317.26 258.71 313.80 289.18 299.58 C297.51 295.70 301.97 295.11 304.43 297.57 C308.22 301.36 304.68 306.57 293.62 313.46 C269.47 328.51 235.80 335.74 209.50 331.52 Z "))
+const pixels=g.getImageData(0,0,501,587).data,points=[]
+for(let i=0;i<5600;i++){
+ let k;do{k=Math.floor(rand()*501*587)}while(!pixels[k*4+3])
+ let z=rand()*2-1,r=Math.sqrt(1-z*z),a=rand()*Math.PI*2
+ points.push([(k%501-250)/587,(Math.floor(k/501)-293)/587,z,r,a,rand()*1.45-.86,rand()*1.1-.55,rand()])
+}
+function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);paint()}
+let last=-1
+function paint(){
+ const w=innerWidth,h=innerHeight,m=w<=680,p=scrollY/Math.max(1,document.documentElement.scrollHeight-h),step=p<.32?0:p<.72?1:2
+ if(last!==step){last=step;$('#label').textContent=['01 / Services','02 / Selected work','03 / Contact'][step];$('h1').innerHTML=['Design, code<br>and motion.','Behind<br>the work.','Start a<br>project.'][step];buttons.forEach((b,i)=>b.setAttribute('aria-current',i===step))}
+ range.value=Math.round(p*1000);$('output').textContent=Math.round(100*p)+'%'
+ const t=motion.matches?step/2:p,sm=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x)),cx=w*(m?.5:.705),cy=h*(m?.57:.49),size=Math.min(w*(m?.77:.39),h*(m?.39:.66))
+ ctx.clearRect(0,0,w,h)
+ for(let i=0;i<(m?2600:points.length);i++){
+ const [u,v,z,r,a,sx,sy,q]=points[i],b=sm((t-.06-q*.15)/.31),e=sm((t-.49-q*.15)/.36),angle=a+t*4,depth=Math.cos(angle)*r
+ let x=(r*Math.sin(angle)*size*.48*(1-b)+sx*w*b)*(1-e)+u*size*e,y=(z*size*.48*(1-b)+sy*h*b)*(1-e)+v*size*e
+ ctx.fillStyle=q>.94?'#e6e4dc':'#00d6bc';ctx.globalAlpha=(.55+.4*depth)*(1-b)+b*(.11+.24*q)*(1-e)+e*(.65+.35*q)
+ const rad=(m?1:1.25)+q*(m?.85:1.6);ctx.fillRect(cx+x,cy+y,rad,rad)
+ }
+}
+const go=p=>scrollTo(0,p*(document.documentElement.scrollHeight-innerHeight))
+buttons.forEach((b,i)=>b.onclick=()=>go(i/2));range.oninput=()=>go(range.value/1000);addEventListener('resize',resize);addEventListener('scroll',paint,{passive:true});motion.addEventListener('change',paint);resize()
+</script></html>
