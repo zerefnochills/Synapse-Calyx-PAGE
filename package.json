@@ -8,7 +8,8 @@
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint src tools/*.mjs next.config.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node tools/test-site.mjs"
+    "check:mail": "node --env-file-if-exists=.env.local tools/check-mail.mjs",
+    "test": "node tools/test-contact.mjs && node tools/test-site.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",
