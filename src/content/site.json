@@ -1,0 +1,113 @@
+{
+  "name": "Synapse",
+  "location": "India",
+  "timeZone": "Asia/Kolkata",
+  "intro": "We’re an independent creative studio in India. We design identities, build websites and edit films for brands and creators.",
+  "action": "Start a project",
+  "email": "synapse.calyx@gmail.com",
+  "socials": [],
+  "services": [
+    {
+      "name": "Identity",
+      "text": "Logos, typography and visual systems for print and screens."
+    },
+    {
+      "name": "Web",
+      "text": "Interface design and development, from a first wireframe to a live site."
+    },
+    {
+      "name": "Motion",
+      "text": "Short films, reels, titles and social edits."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Cluster",
+      "slug": "cluster",
+      "type": "Student club",
+      "discipline": "Event identity",
+      "summary": "A visual identity for One Human, Ten AI Agents, a student event at Galgotias University.",
+      "source": "01_cover.jpg",
+      "approved": false,
+      "detail": "04_registration.jpg",
+      "process": "05_campaign_moments.jpg",
+      "panels": [
+        {
+          "file": "02_approach.jpg",
+          "alt": "Ink, paper and signal green form the palette. One bright circle leads ten dark ones.",
+          "size": [
+            1400,
+            810
+          ]
+        },
+        {
+          "file": "03_concept.jpg",
+          "alt": "Two campaign posters translate the one-to-ten motif into a meeting table and a team.",
+          "size": [
+            1400,
+            965
+          ]
+        },
+        {
+          "file": "04_registration.jpg",
+          "alt": "Archived poster studies use a nearly empty matchbox and a railway waiting list.",
+          "size": [
+            1400,
+            1150
+          ]
+        },
+        {
+          "file": "05_campaign_moments.jpg",
+          "alt": "Archived campaign drafts use a cinema seating chart and a revised calendar.",
+          "size": [
+            1400,
+            1150
+          ]
+        },
+        {
+          "file": "06_closing.jpg",
+          "alt": "Ideas. People. Compute. Together.",
+          "size": [
+            1400,
+            430
+          ]
+        }
+      ],
+      "size": [
+        1400,
+        1094
+      ]
+    },
+    {
+      "title": "Ember",
+      "slug": "ember",
+      "type": "Independent product",
+      "discipline": "Identity concept",
+      "summary": "A monogram study for a private file sharing app.",
+      "source": "ember.png",
+      "approved": false,
+      "size": [
+        1122,
+        1402
+      ]
+    },
+    {
+      "title": "Karan",
+      "slug": "karan",
+      "type": "Creator collaboration",
+      "discipline": "Reel editing",
+      "summary": "A reel edit for Karan’s Doritos collaboration.",
+      "source": null,
+      "approved": false
+    },
+    {
+      "title": "Coffee Guys",
+      "slug": "coffee-guys",
+      "type": "Café",
+      "discipline": "Reel editing",
+      "summary": "A short social edit for a café.",
+      "source": null,
+      "approved": false
+    }
+  ]
+}

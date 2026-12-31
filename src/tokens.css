@@ -1,0 +1,17 @@
+:root {
+ --stone:#e6e4dc;
+ --carbon:#191a17;
+ --teal:#00746f;
+ --electric:#00d6bc;
+ --paper:#faf9f6;
+ --ink:var(--carbon);
+ --gutter:clamp(20px,3.2vw,76px);
+ --gap:clamp(12px,1.35vw,32px);
+ --display:clamp(52px,8vw,164px);
+ --body:clamp(17px,1.65vw,30px);
+ --label:clamp(12px,.85vw,15px);
+ --type:"DM Sans",Arial,sans-serif;
+ --headline:"Space Grotesk","DM Sans",Arial,sans-serif;
+ --mono:ui-monospace,Consolas,monospace;
+ --ease:cubic-bezier(.22,1,.36,1);
+}
