@@ -69,7 +69,11 @@ async function sceneTest(width, height) {
     return
   }
   let { start, range } = await position(p)
+  await move(p, (start - height) * 0.365)
+  await snap(p, 'visor-' + width)
   if (width === 1440) {
+    await verifyMotion(p, 'visor motion')
+    await move(p, 0)
     await p.getByText('Scroll to explore').click()
     await p.waitForTimeout(300)
   } else await move(p, start - height * 1.24)
@@ -99,7 +103,7 @@ async function sceneTest(width, height) {
     ['assembled', 1],
   ]) {
     await move(p, start + range * t)
-    if (width === 1440 && name === 'selected') await verifyMotion(p, 'work strip')
+    if (width === 1440 && name === 'selected') await verifyMotion(p, 'work strip and walk')
     await snap(p, name + '-' + width)
     await widthCheck(p)
   }
@@ -237,19 +241,52 @@ async function paths() {
   assert.equal(await p.evaluate(() => navigator.clipboard.readText()), address)
   await p.locator('#contact').getByRole('button', { name: 'Web' }).click()
   await p.locator('#contact').getByRole('button', { name: 'Motion' }).click()
+  const submissions = []
+  await p.route('**/api/contact', async (route) => {
+    submissions.push(route.request().postDataJSON())
+    await route.fulfill({
+      json: submissions.length === 1 ? { error: 'Please retry this inquiry.' } : { ok: true },
+    })
+  })
+  const send = p.getByRole('button', { name: 'Send inquiry' })
+  await send.click()
+  assert.equal(submissions.length, 0)
+  await p.getByLabel('Your email').fill('client@example.com')
   await p.getByLabel('Timeline').fill('October')
   await p.getByLabel('Budget').fill('Flexible')
   await p.locator('#idea').fill('An edit for a short film')
   await p.getByText('Copy brief').click()
   await p.getByText('Brief copied.').waitFor()
-  const draft = new URL(await p.getByRole('link', { name: 'Open email draft' }).getAttribute('href'))
-  assert.equal(draft.pathname, address)
-  assert.equal(draft.searchParams.get('body'), await p.evaluate(() => navigator.clipboard.readText()))
-  assert.match(draft.searchParams.get('body'), /October.*Flexible/s)
+  assert.match(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    /client@example.com.*October.*Flexible/s,
+  )
   assert.match(await p.evaluate(() => navigator.clipboard.readText()), /An edit.*Web, Motion/s)
   await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
   await p.getByText('Copy brief').click()
   assert.match(await p.getByLabel('Copy manually').inputValue(), /An edit.*Web, Motion/s)
+  await send.click()
+  await p.getByText('Please retry this inquiry.').waitFor()
+  assert.equal(await p.locator('#idea').inputValue(), 'An edit for a short film')
+  assert.equal(await p.getByLabel('Your email').inputValue(), 'client@example.com')
+  await send.click()
+  await p.getByText('Thank you. Your inquiry was sent to Synapse.').waitFor()
+  assert.equal(submissions.length, 2)
+  const { id, ...payload } = submissions[1]
+  assert.equal(id.length, 36)
+  assert.deepEqual(payload, {
+    email: 'client@example.com',
+    idea: 'An edit for a short film',
+    services: ['Web', 'Motion'],
+    budget: 'Flexible',
+    timeline: 'October',
+    website: '',
+  })
+  assert(await p.getByRole('button', { name: 'Inquiry sent' }).isDisabled())
+  assert.equal(
+    (await p.request.post('/api/contact', { headers: { Origin: baseURL }, data: {} })).status(),
+    400,
+  )
   await p.getByText('Back to top').click()
   await p.waitForTimeout(300)
   assert.equal(await p.evaluate(() => scrollY), 0)
@@ -329,4 +366,3 @@ try {
 } finally {
   await browser.close()
 }
-
